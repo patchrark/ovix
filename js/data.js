@@ -13,6 +13,20 @@
     'Pachacamac':           { level: 'bajo',  total: 20, center: [-12.2300, -76.8650] }
   };
 
+  // Umbrales de riesgo (se editan en Configuración y se guardan en el navegador)
+  function thresholds() {
+    let t = { crit: 70, altoMin: 50, medioMin: 25 };
+    try {
+      const s = JSON.parse(localStorage.getItem('ovixThr') || 'null');
+      if (s && s.crit > s.altoMin && s.altoMin > s.medioMin && s.medioMin > 0) t = s;
+    } catch (e) {}
+    return t;
+  }
+  const THR = thresholds();
+  const levelFor = n => n >= THR.crit ? 'crit' : n >= THR.altoMin ? 'alto' : n >= THR.medioMin ? 'medio' : 'bajo';
+  // El nivel de cada distrito sale de sus huevos y de los umbrales (no está escrito a mano)
+  Object.keys(DISTRICTS).forEach(k => { DISTRICTS[k].level = levelFor(DISTRICTS[k].total); });
+
   // Las 12 primeras filas son las del diseño; el resto se genera de forma estable
   const base = [
     ['OVIX-0001', 'El Agustino', 'Condominio Robles 04', 'ok', '31/10 10:05', 41, 25.4, 78],
@@ -99,11 +113,45 @@
     'Pachacamac': [ 1,  3,  5,  9, 12, 16, 20]
   };
 
-  const ALERTS = [
-    { level: 'crit', title: 'Alerta Crítica · Ate', time: '09:40', line1: 'N.º huevos (7 d): 95 ↑ · Ref.: < 70', line2: 'Umbral crítico superado · T°: 27.1 °C · HR: 74 %' },
-    { level: 'alto', title: 'Alerta Alta · Santa Anita', time: '08:20', line1: 'N.º huevos (7 d): 89 ↑ · Ref.: < 70', line2: 'Mayor aporte: OVIX-0001 (41) · T°: 25.4 °C · HR: 78 %' },
-    { level: 'off', title: 'Falla de conexión · El Agustino', time: '06:40', line1: 'Sin transmisión desde: 30/10, 10:05', line2: 'Ref.: 1 lectura/24 h · Revisar equipo' }
-  ];
+  const avgOf = (d, k) => {
+    const r = OVITRAMPAS.filter(o => o.district === d && o[k] > 0);
+    return r.length ? r.reduce((a, o) => a + o[k], 0) / r.length : 0;
+  };
+  // Alertas generadas con los mismos datos que usan las demás pantallas
+  const ALERTS = (function () {
+    const out = [], times = ['09:40', '08:20', '07:15'];
+    ZONES.filter(z => z.level === 'crit' || z.level === 'alto').sort((a, b) => b.eggs - a.eggs).slice(0, 3).forEach((z, i) => {
+      const top = OVITRAMPAS.filter(o => o.district === z.name).sort((a, b) => b.eggs - a.eggs)[0];
+      const crit = z.level === 'crit';
+      out.push({
+        level: z.level, time: times[i], go: 'ovitrampas.html?q=' + top.code,
+        title: (crit ? 'Alerta Crítica' : 'Alerta Alta') + ' · ' + z.name,
+        line1: 'N.º huevos (7 d): ' + z.eggs + ' ↑ · Ref.: < ' + (crit ? THR.crit : THR.altoMin),
+        line2: (crit ? 'Umbral crítico superado' : 'Umbral alto superado') + ' · Mayor aporte: ' + top.code + ' (' + top.eggs + ') · T°: ' + avgOf(z.name, 'temp').toFixed(1) + ' °C · HR: ' + Math.round(avgOf(z.name, 'hr')) + ' %'
+      });
+    });
+    const sin = OVITRAMPAS.filter(o => o.status === 'sin');
+    if (sin.length) out.push({
+      level: 'off', time: '06:40', go: 'ovitrampas.html?q=' + sin[0].code,
+      title: 'Falla de conexión · ' + sin[0].district,
+      line1: 'Sin transmisión desde: ' + sin[0].last.replace(' ', ', '),
+      line2: sin[0].code + ' · ' + sin[0].place + ' · Revisar equipo' + (sin.length > 1 ? ' · +' + (sin.length - 1) + ' equipo más sin transmisión' : '')
+    });
+    return out;
+  })();
+
+  // Indicadores generales (todo sale de la tabla de ovitrampas)
+  const DAY_SHARE = 0.157; // parte de la semana que corresponde al último día (igual que en Reportes)
+  function stats() {
+    const ok = OVITRAMPAS.filter(o => o.status === 'ok' && o.temp > 0);
+    const avg = k => ok.reduce((a, o) => a + o[k], 0) / ok.length;
+    return {
+      red: OVITRAMPAS.length,
+      hoy: ZONES.reduce((a, z) => a + Math.round(z.eggs * DAY_SHARE), 0),
+      semana: ZONES.reduce((a, z) => a + z.eggs, 0),
+      temp: avg('temp'), hr: avg('hr'), nOk: ok.length
+    };
+  }
 
   const USERS = [
     ['María Rojas', 'Administradora del sistema', 'Lima Este', 'Activo'],
@@ -113,5 +161,5 @@
     ['Rosa Mendoza', 'Inteligencia sanitaria', 'Lima Este', 'Inactivo']
   ];
 
-  window.OVIX = { LEVELS, DISTRICTS, OVITRAMPAS, ZONES, DAYS, TREND, ALERTS, USERS };
+  window.OVIX = { LEVELS, DISTRICTS, OVITRAMPAS, ZONES, DAYS, TREND, ALERTS, USERS, THR, levelFor, stats, DAY_SHARE };
 })();

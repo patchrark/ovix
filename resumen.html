@@ -33,7 +33,7 @@
   .zone .meta span::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
   .zone .meta strong{font-size:13px}
   .zone.crit .meta span{color:var(--crit)} .zone.alto .meta span{color:var(--alto)}
-  .zone.medio .meta span{color:var(--alto)} .zone.bajo .meta span{color:var(--bajo)}
+  .zone.medio .meta span{color:var(--medio)} .zone.bajo .meta span{color:var(--bajo)}
   .zone:hover{border-color:#9db3cc}
   .zone.sel{background:var(--primary);border-color:var(--primary);color:#fff}
   .zone.sel .meta span{color:#fff}
@@ -85,11 +85,11 @@
     </header>
 
     <section class="grid kpis">
-      <article class="card kpi"><div class="head">Ovitrampas en la red<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 010 8.4M7.8 16.2a6 6 0 010-8.4"/></svg></div><strong>48</strong></article>
-      <article class="card kpi"><div class="head">Huevos detectados hoy<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8"/></svg></div><strong>378</strong></article>
+      <article class="card kpi"><div class="head">Ovitrampas en la red<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 010 8.4M7.8 16.2a6 6 0 010-8.4"/></svg></div><strong id="kRed">50</strong></article>
+      <article class="card kpi"><div class="head">Huevos detectados hoy<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8"/></svg></div><strong id="kHoy">63</strong></article>
       <article class="card kpi"><div class="head">Condiciones ambientales<svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 10-4 0v9.8a4 4 0 104 0z"/></svg></div>
-        <div class="env"><span>26.9 °C <svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 100-9 6 6 0 00-11.7 1.5A4 4 0 006.5 19z"/></svg></span><span>73 % <svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 11-12 0c0-4.5 6-11 6-11z"/></svg></span></div>
-        <em>Promedio de las 48 ovitrampas</em></article>
+        <div class="env"><span><b id="kTemp" style="font-weight:700">26.0</b> °C <svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 100-9 6 6 0 00-11.7 1.5A4 4 0 006.5 19z"/></svg></span><span><b id="kHr" style="font-weight:700">71</b> % <svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 11-12 0c0-4.5 6-11 6-11z"/></svg></span></div>
+        <em id="kNote">Promedio de las ovitrampas operativas</em></article>
     </section>
 
     <section class="grid row">
@@ -139,6 +139,14 @@
   document.getElementById('globalSearch').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && this.value.trim()) location.href = 'ovitrampas.html?q=' + encodeURIComponent(this.value.trim());
   });
+
+  /* ---- Indicadores (calculados con los mismos datos que el resto) ---- */
+  var S = D.stats();
+  document.getElementById('kRed').textContent = S.red;
+  document.getElementById('kHoy').textContent = S.hoy;
+  document.getElementById('kTemp').textContent = S.temp.toFixed(1);
+  document.getElementById('kHr').textContent = Math.round(S.hr);
+  document.getElementById('kNote').textContent = 'Promedio de las ' + S.nOk + ' ovitrampas operativas';
 
   /* ---- Zonas ---- */
   var order = ['El Agustino','Ate','Santa Anita','Chosica','San Juan de Lurigancho','Chaclacayo','Pachacamac'];
@@ -227,7 +235,7 @@
 
   /* ---- Alertas ---- */
   document.getElementById('alerts').innerHTML = D.ALERTS.map(function (a) {
-    return '<button class="alert ' + a.level + '" data-go="ovitrampas.html"><div><b>' + a.title + '</b><p>' + a.line1 + '<br>' + a.line2 + '</p></div><time>' + a.time + '</time>' +
+    return '<button class="alert ' + a.level + '" data-go="' + a.go + '"><div><b>' + a.title + '</b><p>' + a.line1 + '<br>' + a.line2 + '</p></div><time>' + a.time + '</time>' +
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>';
   }).join('');
   document.querySelectorAll('.alert').forEach(function (b) { b.addEventListener('click', function () { location.href = b.dataset.go; }); });

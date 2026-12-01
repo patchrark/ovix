@@ -134,6 +134,7 @@
     $('tAltoMax').value = v.crit - 1; $('tMedioMax').value = v.altoMin - 1; $('tBajo').value = v.medioMin;
   }
   paint(saved);
+  if (saved.when) $('lastMod').textContent = 'Última modificación: ' + saved.when + ' · M. Rojas';
   ['tCrit', 'tAltoMin', 'tMedioMin'].forEach(function (id) {
     $(id).addEventListener('input', function () {
       var c = +$('tCrit').value, a = +$('tAltoMin').value, m = +$('tMedioMin').value;
@@ -144,11 +145,12 @@
   $('saveThr').addEventListener('click', function () {
     var c = +$('tCrit').value, a = +$('tAltoMin').value, m = +$('tMedioMin').value;
     if (!(c > a && a > m && m > 0)) { $('thrErr').textContent = 'Los umbrales deben ir de mayor a menor: Crítico > Alto > Medio > 0.'; return; }
-    saved = { crit: c, altoMin: a, medioMin: m };
-    try { localStorage.setItem('ovixThr', JSON.stringify(saved)); } catch (e) {}
     var d = new Date(); var p = function (n) { return String(n).padStart(2, '0'); };
-    $('lastMod').textContent = 'Última modificación: ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' · M. Rojas';
-    ovixToast('Umbrales guardados');
+    var when = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+    saved = { crit: c, altoMin: a, medioMin: m, when: when };
+    try { localStorage.setItem('ovixThr', JSON.stringify(saved)); } catch (e) {}
+    $('lastMod').textContent = 'Última modificación: ' + when + ' · M. Rojas';
+    ovixToast('Umbrales guardados · los niveles de riesgo se actualizaron en todas las pantallas');
   });
 
   /* ---- Destinatarios ---- */

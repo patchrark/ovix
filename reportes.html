@@ -124,7 +124,7 @@
     var refTxt = { crit: 'Umbral crítico superado', alto: 'Umbral alto superado', medio: 'Dentro del umbral medio', bajo: 'Por debajo del umbral' }[lvl];
 
     document.getElementById('kpis').innerHTML =
-      '<article class="card kpi"><small>N.º huevos (7 d)</small><strong>' + total + '</strong><em>Ref.: &lt; 70 por distrito</em></article>' +
+      '<article class="card kpi"><small>N.º huevos (7 d)</small><strong>' + total + '</strong><em>Ref.: &lt; ' + D.THR.crit + ' por distrito</em></article>' +
       '<article class="card kpi"><small>Nivel de riesgo</small><br><span class="pill ' + lvl + '">' + lvlTxt[lvl] + '</span><br><em>' + refTxt + '</em></article>' +
       '<article class="card kpi"><small>IPO</small><strong>' + Math.round(100 * pos / rows.length) + ' %</strong><em>' + pos + ' de ' + rows.length + ' ovitrampas positivas</em></article>' +
       '<article class="card kpi"><small>IDH</small><strong>' + f1(total / rows.length) + '</strong><em>Huevos por ovitrampa</em></article>' +
@@ -147,7 +147,7 @@
   function renderDays(total) {
     var n = rows.length;
     var days = [
-      { t: 'Sábado 31 de octubre de 2026', lect: n, eggs: Math.round(total * 0.157), T: 25.9, H: 76.4, open: true },
+      { t: 'Sábado 31 de octubre de 2026', lect: n, eggs: Math.round(total * D.DAY_SHARE), T: 25.9, H: 76.4, open: true },
       { t: 'Viernes 30 de octubre de 2026', lect: n, eggs: Math.round(total * 0.146), T: 25.7, H: 77.1 },
       { t: 'Jueves 29 de octubre de 2026', lect: n, eggs: Math.round(total * 0.135), T: 25.5, H: 77.8 }
     ];

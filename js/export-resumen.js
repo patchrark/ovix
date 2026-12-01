@@ -23,7 +23,8 @@
 
     // Indicadores
     put(6, [{ c: 0, v: 'Indicadores', s: { b: 1, sz: 12, color: BLUE } }], 22);
-    var kpis = [['Ovitrampas en la red', 48], ['Huevos detectados hoy', 378], ['Temperatura promedio', '26.9 °C'], ['Humedad relativa promedio', '73 %']];
+    var S = D.stats();
+    var kpis = [['Ovitrampas en la red', S.red], ['Huevos detectados hoy', S.hoy], ['Temperatura promedio (' + S.nOk + ' operativas)', S.temp.toFixed(1) + ' °C'], ['Humedad relativa promedio', Math.round(S.hr) + ' %']];
     kpis.forEach(function (k, i) {
       var r = 7 + i;
       put(r, [
@@ -65,7 +66,9 @@
       { c: 3, f: 'SUM(D' + first + ':D' + last + ')', v: nTotal, s: { b: 1, fill: SOFT, bd: tb, h: 'center', fmt: '0' } },
       { c: 4, f: 'SUM(E' + first + ':E' + last + ')', v: 1, s: { b: 1, fill: SOFT, bd: tb, h: 'center', fmt: '0.0%' } }
     ], 24);
-    put(totalRow + 2, [{ c: 0, v: 'Fuente: OVIX · Sistema de Vigilancia Entomológica · Lima Este', s: { i: 1, sz: 9, color: GRAY } }], 16);
+    var T = D.THR;
+    put(totalRow + 2, [{ c: 0, v: 'Niveles según umbrales de riesgo: Crítico ≥ ' + T.crit + ' · Alto ' + T.altoMin + '–' + (T.crit - 1) + ' · Moderado ' + T.medioMin + '–' + (T.altoMin - 1) + ' · Bajo < ' + T.medioMin + ' huevos por distrito en 7 días.', s: { i: 1, sz: 9, color: GRAY } }], 16);
+    put(totalRow + 3, [{ c: 0, v: 'Fuente: OVIX · Sistema de Vigilancia Entomológica · Lima Este', s: { i: 1, sz: 9, color: GRAY } }], 16);
 
     return {
       sheetName: 'Resumen', cols: [30, 16, 18, 14, 14], rows: rows, merges: merges,
