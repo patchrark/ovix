@@ -101,17 +101,29 @@
     ['San Juan de Lurigancho', 45], ['Chaclacayo', 30], ['Pachacamac', 20]
   ].map(([name, eggs]) => ({ name, eggs, level: DISTRICTS[name].level }));
   // El Agustino va primero en el diseño, luego Ate, Santa Anita...
-  // Tendencia 25/10 – 31/10
-  const DAYS = ['25/10', '26/10', '27/10', '28/10', '29/10', '30/10', '31/10'];
-  const TREND = {
-    'Ate':        [12, 25, 38, 52, 64, 80, 95],
-    'El Agustino':[10, 22, 35, 49, 62, 76, 89],
-    'Santa Anita':[ 6, 14, 24, 35, 47, 58, 68],
-    'Chosica':    [ 4,  9, 15, 22, 30, 41, 50],
-    'San Juan de Lurigancho':[3, 8, 14, 21, 29, 38, 45],
-    'Chaclacayo': [ 2,  4,  8, 12, 18, 24, 30],
-    'Pachacamac': [ 1,  3,  5,  9, 12, 16, 20]
+  // Colores por distrito (paleta apta para daltonismo; no usan los colores de riesgo)
+  const COLORS = {
+    'El Agustino': '#D55E00', 'Ate': '#0072B2', 'Santa Anita': '#009E73', 'Chosica': '#CC79A7',
+    'San Juan de Lurigancho': '#E0A100', 'Chaclacayo': '#56B4E9', 'Pachacamac': '#6B4EA0'
   };
+
+  // Serie diaria de demostración: del 1/07/2026 al 31/10/2026 (123 días).
+  // Cada valor es el total de huevos de los 7 días anteriores; el último día coincide con el total del distrito.
+  const SERIES = (function () {
+    const N = 123, dates = [], by = {};
+    for (let i = 0; i < N; i++) { dates.push(new Date(Date.UTC(2026, 6, 1 + i)).toISOString().slice(0, 10)); }
+    let sd = 11; const r2 = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    Object.keys(DISTRICTS).forEach((name, k) => {
+      const total = DISTRICTS[name].total, arr = [];
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1), base = 0.28 + 0.72 * Math.pow(t, 1.5);
+        const season = 1 + 0.05 * Math.sin(2 * Math.PI * i / 7 + k), noise = 1 + (r2() - 0.5) * 0.10;
+        arr.push(i === N - 1 ? total : Math.max(0, Math.round(total * base * season * noise)));
+      }
+      by[name] = arr;
+    });
+    return { dates: dates, by: by };
+  })();
 
   const avgOf = (d, k) => {
     const r = OVITRAMPAS.filter(o => o.district === d && o[k] > 0);
@@ -161,5 +173,5 @@
     ['Rosa Mendoza', 'Inteligencia sanitaria', 'Lima Este', 'Inactivo']
   ];
 
-  window.OVIX = { LEVELS, DISTRICTS, OVITRAMPAS, ZONES, DAYS, TREND, ALERTS, USERS, THR, levelFor, stats, DAY_SHARE };
+  window.OVIX = { LEVELS, DISTRICTS, OVITRAMPAS, ZONES, ALERTS, USERS, THR, levelFor, stats, DAY_SHARE, COLORS, SERIES };
 })();
