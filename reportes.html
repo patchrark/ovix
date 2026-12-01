@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVIX · Reportes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .filters{display:flex;gap:12px;align-items:center;padding:18px 20px;margin-bottom:16px;flex-wrap:wrap}
+  .filters .sp{flex:1}
+  .kpis{grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+  .kpis .card{padding:14px 16px;border-radius:12px}
+  .kpis small{font-size:13px}
+  .kpis strong{font-size:26px;margin:4px 0}
+  .kpis em{font-size:11px}
+  .kpis .pill{margin:8px 0 6px;font-size:13px;padding:4px 10px}
+  .eqcard{padding:0;overflow:hidden;margin-bottom:16px}
+  .eqcard .hd{padding:22px 24px 14px}
+  .eqcard h2{font-size:17px;font-weight:600}
+  .eqcard .hd p{font-size:12px;color:var(--muted);margin-top:4px}
+  .eqcard thead tr{background:#f8f9fb}
+  .eqcard th,.eqcard td{padding-left:12px}
+  .eqcard th:first-child,.eqcard td:first-child{padding-left:24px}
+  .eqcard td{color:#444}
+  .eqcard td b{color:var(--ink)}
+  .eqcard tfoot td{border-top:1px solid var(--line);font-weight:600}
+  .bar{display:flex;align-items:center;gap:12px}
+  .bar i{display:block;height:5px;width:84px;background:#e8ebf0;border-radius:3px;overflow:hidden}
+  .bar i b{display:block;height:100%;background:var(--primary)}
+  .bar span{font-size:12px;color:#666}
+  .det{padding:24px}
+  .det h2{margin:10px 0 4px}
+  .day{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:16px}
+  .day.open{background:#f8f9fb}
+  .day .hd{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .day .hd b{font-weight:600;min-width:210px}
+  .day .hd span{font-size:12px;color:#555}
+  .day .hd .link{margin-left:auto}
+  .shots{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap}
+  .shot{width:218px}
+  .shot .img{position:relative;height:97px;border-radius:8px;overflow:hidden;background:#aeb3ba}
+  .shot .img::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),rgba(0,0,0,.15))}
+  .shot .tag{position:absolute;left:8px;top:8px;z-index:2;background:#fff;color:var(--crit);font-size:11px;font-weight:500;border-radius:999px;padding:3px 10px}
+  .shot .cap{display:flex;justify-content:space-between;font-size:12px;margin-top:8px}
+  .shot .cap span{color:#666}
+  .shots .note{flex:1;min-width:220px;align-self:center;font-size:13px}
+  .shots .note b{display:block;margin-bottom:8px;font-weight:600;font-size:12px}
+  .shots .note p{color:#666;font-size:12px}
+  @media(max-width:1300px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media print{.sidebar,.search,.filters .btn,.topbar .search{display:none!important}.app{display:block}.app::before{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" data-active="reportes"></aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Reportes</h1><p class="sub">Consolidado entomológico por distrito y semana epidemiológica</p></div>
+      <div id="searchSlot"></div>
+    </header>
+
+    <section class="card filters">
+      <select class="select" id="rDist" aria-label="Distrito"></select>
+      <select class="select" id="rPer" aria-label="Periodo" style="min-width:276px"><option>Periodo: 25/10/2026 – 31/10/2026</option></select>
+      <select class="select" id="rSe" aria-label="Semana epidemiológica"><option>SE 43</option></select>
+      <span class="sp"></span>
+      <button class="btn" id="csv">Exportar CSV</button>
+      <button class="btn primary" id="pdf">Generar PDF</button>
+    </section>
+
+    <section class="grid kpis" id="kpis"></section>
+
+    <section class="card eqcard">
+      <div class="hd"><h2 id="eqTitle"></h2><p id="eqSub"></p></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Código</th><th>Ubicación</th><th>Estado</th><th>N.º huevos (7 d)</th><th>Participación</th><th>T° prom.</th><th>HR prom.</th><th>Última lectura</th></tr></thead>
+        <tbody id="eqRows"></tbody>
+        <tfoot id="eqFoot"></tfoot>
+      </table></div>
+    </section>
+
+    <section class="card det">
+      <h2>Detecciones del periodo</h2>
+      <p class="hint" id="detSub"></p>
+      <div id="days"></div>
+    </section>
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var D = OVIX;
+  var lvlTxt = { crit: 'Crítico', alto: 'Alto', medio: 'Medio', bajo: 'Bajo' };
+  var st = { ok: 'Operativa', mant: 'En mantenimiento', sin: 'Sin transmisión' };
+  var resp = { 'El Agustino': 'Lucía Fernández', 'Ate': 'Lucía Fernández', 'Santa Anita': 'Jorge Huamán' };
+  var dists = Object.keys(D.DISTRICTS);
+  var param = new URLSearchParams(location.search).get('d');
+  var cur = dists.indexOf(param) > -1 ? param : 'El Agustino';
+
+  document.getElementById('searchSlot').innerHTML = ovixSearchHTML('');
+  document.getElementById('globalSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && this.value.trim()) location.href = 'ovitrampas.html?q=' + encodeURIComponent(this.value.trim());
+  });
+  var sel = document.getElementById('rDist');
+  sel.innerHTML = dists.map(function (d) { return '<option value="' + d + '"' + (d === cur ? ' selected' : '') + '>Distrito: ' + d + '</option>'; }).join('');
+  sel.addEventListener('change', function () { cur = sel.value; render(); });
+
+  var f1 = function (n) { return n.toFixed(1); };
+  var rows = [];
+
+  function render() {
+    rows = D.OVITRAMPAS.filter(function (o) { return o.district === cur; });
+    var total = rows.reduce(function (s, o) { return s + o.eggs; }, 0);
+    var pos = rows.filter(function (o) { return o.eggs > 0; }).length;
+    var temps = rows.map(function (o) { return o.temp; }), hrs = rows.map(function (o) { return o.hr; });
+    var avg = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+    var lvl = D.DISTRICTS[cur].level;
+    var refTxt = { crit: 'Umbral crítico superado', alto: 'Umbral alto superado', medio: 'Dentro del umbral medio', bajo: 'Por debajo del umbral' }[lvl];
+
+    document.getElementById('kpis').innerHTML =
+      '<article class="card kpi"><small>N.º huevos (7 d)</small><strong>' + total + '</strong><em>Ref.: &lt; 70 por distrito</em></article>' +
+      '<article class="card kpi"><small>Nivel de riesgo</small><br><span class="pill ' + lvl + '">' + lvlTxt[lvl] + '</span><br><em>' + refTxt + '</em></article>' +
+      '<article class="card kpi"><small>IPO</small><strong>' + Math.round(100 * pos / rows.length) + ' %</strong><em>' + pos + ' de ' + rows.length + ' ovitrampas positivas</em></article>' +
+      '<article class="card kpi"><small>IDH</small><strong>' + f1(total / rows.length) + '</strong><em>Huevos por ovitrampa</em></article>' +
+      '<article class="card kpi"><small>T° promedio</small><strong>' + f1(avg(temps)) + ' °C</strong><em>Rango ' + f1(Math.min.apply(0, temps)) + ' – ' + f1(Math.max.apply(0, temps)) + ' °C</em></article>' +
+      '<article class="card kpi"><small>HR promedio</small><strong>' + Math.round(avg(hrs)) + ' %</strong><em>Rango ' + Math.min.apply(0, hrs) + ' – ' + Math.max.apply(0, hrs) + ' %</em></article>';
+
+    document.getElementById('eqTitle').textContent = 'Equipos en ' + cur;
+    document.getElementById('eqSub').textContent = rows.length + ' ovitrampas instaladas · lectura diaria a las 10:00 · Técnico responsable: ' + (resp[cur] || 'Carlos Quispe');
+    document.getElementById('eqRows').innerHTML = rows.map(function (o) {
+      var pct = total ? (100 * o.eggs / total) : 0;
+      return '<tr><td><b>' + o.code + '</b></td><td>' + o.place + '</td><td><span class="pill ' + o.status + '">' + st[o.status] + '</span></td>' +
+        '<td><b>' + o.eggs + '</b></td><td><div class="bar"><i><b style="width:' + pct + '%"></b></i><span>' + f1(pct) + ' %</span></div></td>' +
+        '<td>' + f1(o.temp) + ' °C</td><td>' + o.hr + ' %</td><td>' + o.last + '</td></tr>';
+    }).join('');
+    document.getElementById('eqFoot').innerHTML = '<tr><td>Total</td><td></td><td></td><td style="color:var(--primary)">' + total + '</td><td colspan="4"></td></tr>';
+
+    renderDays(total);
+  }
+
+  function renderDays(total) {
+    var n = rows.length;
+    var days = [
+      { t: 'Sábado 31 de octubre de 2026', lect: n, eggs: Math.round(total * 0.157), T: 25.9, H: 76.4, open: true },
+      { t: 'Viernes 30 de octubre de 2026', lect: n, eggs: Math.round(total * 0.146), T: 25.7, H: 77.1 },
+      { t: 'Jueves 29 de octubre de 2026', lect: n, eggs: Math.round(total * 0.135), T: 25.5, H: 77.8 }
+    ];
+    var totalLect = days.length * n;
+    document.getElementById('detSub').textContent = '21 lecturas · ' + total + ' huevos · SE 43';
+    document.getElementById('days').innerHTML = days.map(function (d, i) {
+      var shots = rows.slice(0, 3).map(function (o, k) {
+        var e = [6, 5, 3][k] || 2;
+        return '<div class="shot"><div class="img" style="background:url(img/deteccion-' + (k + 1) + '.jpg) center/cover,url(img/deteccion.jpg) center/cover,#aeb3ba"><span class="tag">' + e + ' huevos</span></div>' +
+          '<div class="cap"><b>' + o.code + '</b><span>10:0' + (5 + k * 2 > 9 ? 9 : 5 + k * 2) + '</span></div></div>';
+      }).join('');
+      return '<div class="day' + (d.open ? ' open' : '') + '" data-i="' + i + '"><div class="hd"><b>' + d.t + '</b>' +
+        '<span>' + d.lect + ' lecturas · ' + d.eggs + ' huevos · T° ' + d.T + ' °C · HR ' + d.H + ' %</span>' +
+        '<button class="link tgl" aria-expanded="' + !!d.open + '">' + (d.open ? 'Ocultar ⌃' : 'Ver lecturas ⌄') + '</button></div>' +
+        '<div class="shots" ' + (d.open ? '' : 'hidden') + '>' + shots +
+        '<div class="note"><b>Verificación de capturas</b><p>Las capturas positivas pueden verificarse en el detalle del equipo.</p></div></div></div>';
+    }).join('');
+    document.querySelectorAll('.tgl').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var day = b.closest('.day'), shots = day.querySelector('.shots'), open = shots.hidden;
+        shots.hidden = !open; day.classList.toggle('open', open);
+        b.setAttribute('aria-expanded', open); b.textContent = open ? 'Ocultar ⌃' : 'Ver lecturas ⌄';
+      });
+    });
+  }
+  render();
+
+  document.getElementById('csv').addEventListener('click', function () {
+    var csv = 'Código,Ubicación,Estado,Huevos 7 d,T° prom.,HR prom.,Última lectura\n' + rows.map(function (o) {
+      return [o.code, o.place, st[o.status], o.eggs, o.temp, o.hr, o.last].map(function (x) { return '"' + x + '"'; }).join(',');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'reporte-' + cur.toLowerCase().replace(/\s+/g, '-') + '-SE43.csv'; a.click();
+    ovixToast('Reporte exportado');
+  });
+  document.getElementById('pdf').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>

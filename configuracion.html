@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVIX · Configuración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .grid2{grid-template-columns:1fr 1fr;align-items:stretch}
+  .card.cfg{padding:24px}
+  .card.cfg h2{font-size:19px;font-weight:600}
+  .thr{display:grid;grid-template-columns:78px 120px 56px 24px 56px 1fr;gap:10px 14px;align-items:center;margin-top:20px}
+  .thr .lab{font-size:13px;color:#555}
+  .thr .input{width:56px;text-align:center;height:40px;padding:0}
+  .thr .input[readonly]{background:#f6f7f9;color:#555}
+  .thr .u{font-size:12px;color:var(--muted)}
+  .thr .y{text-align:center;color:var(--muted);font-size:13px}
+  .savebar{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:12px}
+  .savebar small{font-size:11px;color:var(--muted)}
+  .err{color:var(--crit);font-size:12px;margin-top:10px;min-height:16px}
+  .nrow{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .nrow:first-of-type{margin-top:12px;border-top:0}
+  .nrow b{display:block;font-weight:400;font-size:14px}
+  .nrow small{font-size:11px;color:var(--muted)}
+  .dest{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
+  .dest small{display:block;font-size:11px;color:var(--muted)}
+  .dest .txt{font-size:12px;color:#444;margin-top:4px;word-break:break-word}
+  .dest input{width:100%;margin-top:6px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;margin-top:20px}
+  .fields label{display:block;font-size:13px;color:#555;margin-bottom:6px}
+  .fields .input,.fields .select{width:100%;height:42px}
+  .users-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .users th,.users td{padding-left:0}
+  .users td{padding:16px 8px 16px 0;color:#555}
+  .users td:first-child{color:var(--ink);font-weight:600}
+  .users thead th{border-bottom:1px solid var(--line)}
+  .users tbody tr:first-child td{border-top:0}
+  dialog{border:0;border-radius:16px;padding:28px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(20,30,50,.4)}
+  dialog h2{margin-bottom:8px}
+  dialog label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  dialog .input,dialog .select{width:100%}
+  dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+  @media(max-width:1250px){.grid2{grid-template-columns:1fr}}
+  @media(max-width:560px){.thr{grid-template-columns:70px 1fr 56px 20px 56px}.thr .u{display:none}.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" data-active="config"></aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Configuración</h1><p class="sub">Parámetros de vigilancia, notificaciones y gestión de usuarios</p></div>
+      <div id="searchSlot"></div>
+    </header>
+
+    <section class="grid grid2">
+      <!-- Umbrales -->
+      <article class="card cfg">
+        <h2>Umbrales de riesgo</h2><p class="hint">Huevos por distrito en 7 días · Mapa, alertas y reportes</p>
+        <div class="thr">
+          <span class="pill crit">Crítico</span><span class="lab">Mayor o igual a</span><input class="input" id="tCrit" type="number" min="1" inputmode="numeric" aria-label="Crítico, mayor o igual a"><span></span><span></span><span class="u">huevos</span>
+          <span class="pill alto">Alto</span><span class="lab">Entre</span><input class="input" id="tAltoMin" type="number" min="1" inputmode="numeric" aria-label="Alto, mínimo"><span class="y">y</span><input class="input" id="tAltoMax" readonly aria-label="Alto, máximo (automático)"><span class="u">huevos</span>
+          <span class="pill medio">Medio</span><span class="lab">Entre</span><input class="input" id="tMedioMin" type="number" min="1" inputmode="numeric" aria-label="Medio, mínimo"><span class="y">y</span><input class="input" id="tMedioMax" readonly aria-label="Medio, máximo (automático)"><span class="u">huevos</span>
+          <span class="pill bajo">Bajo</span><span class="lab">Menor a</span><input class="input" id="tBajo" readonly aria-label="Bajo, menor a (automático)"><span></span><span></span><span class="u">huevos</span>
+        </div>
+        <p class="err" id="thrErr" role="alert"></p>
+        <div class="savebar"><small id="lastMod">Última modificación: 20/10/2026 · M. Rojas</small><button class="btn primary" id="saveThr">Guardar cambios</button></div>
+      </article>
+
+      <!-- Notificaciones -->
+      <article class="card cfg">
+        <h2>Notificaciones por correo</h2><p class="hint">Envío de alertas por correo electrónico</p>
+        <div class="nrow"><div><b>Alertas de nivel crítico</b><small>Envío inmediato</small></div><label class="toggle"><input type="checkbox" checked aria-label="Alertas de nivel crítico"><span></span></label></div>
+        <div class="nrow"><div><b>Alertas de nivel alto</b><small>Envío inmediato</small></div><label class="toggle"><input type="checkbox" checked aria-label="Alertas de nivel alto"><span></span></label></div>
+        <div class="nrow"><div><b>Falla de transmisión de equipos</b><small>Envío inmediato</small></div><label class="toggle"><input type="checkbox" checked aria-label="Falla de transmisión de equipos"><span></span></label></div>
+        <div class="nrow" style="border-bottom:0;border-bottom:1px solid var(--line)"><div><b>Resumen semanal</b><small>Lunes, 08:00</small></div><label class="toggle"><input type="checkbox" aria-label="Resumen semanal"><span></span></label></div>
+        <div class="dest"><div style="flex:1"><small>Destinatarios</small><div class="txt" id="destTxt">epidemiologia@ovix-demo.pe · vigilancia@ovix-demo.pe</div></div><button class="link" id="editDest">Editar</button></div>
+      </article>
+
+      <!-- Programación -->
+      <article class="card cfg">
+        <h2>Programación de lecturas</h2><p class="hint">Ciclo automático de captura y análisis</p>
+        <div class="fields">
+          <div><label for="pHora">Hora de lectura</label><input class="input" id="pHora" type="time" value="10:00"></div>
+          <div><label for="pFrec">Frecuencia</label><select class="select" id="pFrec"><option>Diaria</option><option>Cada 12 horas</option><option>Semanal</option></select></div>
+          <div><label for="pTol">Tolerancia sin transmisión</label><select class="select" id="pTol"><option>12 horas</option><option selected>24 horas</option><option>48 horas</option></select></div>
+          <div><label for="pZona">Zona horaria</label><select class="select" id="pZona"><option>GMT-5 · Lima</option></select></div>
+        </div>
+        <div class="savebar" style="justify-content:flex-end;margin-top:44px"><button class="btn primary" id="saveProg">Guardar cambios</button></div>
+      </article>
+
+      <!-- Usuarios -->
+      <article class="card cfg users">
+        <div class="users-hd"><div><h2>Usuarios y roles</h2><p class="hint">Acceso según función en la vigilancia entomológica</p></div><button class="btn primary" id="invite">Invitar usuario</button></div>
+        <div class="table-wrap"><table style="margin-top:18px">
+          <thead><tr><th>Nombre</th><th>Rol</th><th>Ámbito</th><th>Estado</th></tr></thead>
+          <tbody id="users"></tbody>
+        </table></div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2>Invitar usuario</h2>
+    <label for="uName">Nombre</label><input class="input" id="uName" required>
+    <label for="uMail">Correo</label><input class="input" id="uMail" type="email" required>
+    <label for="uRole">Rol</label>
+    <select class="select" id="uRole"><option>Inspector/a entomológico/a</option><option>Responsable de epidemiología</option><option>Brigada de control vectorial</option><option>Inteligencia sanitaria</option></select>
+    <div class="actions"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Enviar invitación</button></div>
+  </form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var D = OVIX, $ = function (id) { return document.getElementById(id); };
+  $('searchSlot').innerHTML = ovixSearchHTML('');
+  $('globalSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && this.value.trim()) location.href = 'ovitrampas.html?q=' + encodeURIComponent(this.value.trim());
+  });
+
+  /* ---- Umbrales ---- */
+  var saved = { crit: 70, altoMin: 50, medioMin: 25 };
+  try { var s = JSON.parse(localStorage.getItem('ovixThr') || 'null'); if (s) saved = s; } catch (e) {}
+  function paint(v) {
+    $('tCrit').value = v.crit; $('tAltoMin').value = v.altoMin; $('tMedioMin').value = v.medioMin;
+    $('tAltoMax').value = v.crit - 1; $('tMedioMax').value = v.altoMin - 1; $('tBajo').value = v.medioMin;
+  }
+  paint(saved);
+  ['tCrit', 'tAltoMin', 'tMedioMin'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      var c = +$('tCrit').value, a = +$('tAltoMin').value, m = +$('tMedioMin').value;
+      $('tAltoMax').value = c - 1; $('tMedioMax').value = a - 1; $('tBajo').value = m;
+      $('thrErr').textContent = '';
+    });
+  });
+  $('saveThr').addEventListener('click', function () {
+    var c = +$('tCrit').value, a = +$('tAltoMin').value, m = +$('tMedioMin').value;
+    if (!(c > a && a > m && m > 0)) { $('thrErr').textContent = 'Los umbrales deben ir de mayor a menor: Crítico > Alto > Medio > 0.'; return; }
+    saved = { crit: c, altoMin: a, medioMin: m };
+    try { localStorage.setItem('ovixThr', JSON.stringify(saved)); } catch (e) {}
+    var d = new Date(); var p = function (n) { return String(n).padStart(2, '0'); };
+    $('lastMod').textContent = 'Última modificación: ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' · M. Rojas';
+    ovixToast('Umbrales guardados');
+  });
+
+  /* ---- Destinatarios ---- */
+  var editing = false;
+  $('editDest').addEventListener('click', function () {
+    var box = $('destTxt');
+    if (!editing) {
+      box.innerHTML = '<input class="input" id="destIn" aria-label="Destinatarios" value="' + box.textContent.replace(/ · /g, ', ') + '">';
+      $('editDest').textContent = 'Guardar'; editing = true; $('destIn').focus();
+    } else {
+      var v = $('destIn').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      box.textContent = v.join(' · '); $('editDest').textContent = 'Editar'; editing = false; ovixToast('Destinatarios actualizados');
+    }
+  });
+
+  $('saveProg').addEventListener('click', function () { ovixToast('Programación guardada'); });
+
+  /* ---- Usuarios ---- */
+  function users() {
+    $('users').innerHTML = D.USERS.map(function (u) {
+      var cls = u[3] === 'Activo' ? 'ok' : 'off';
+      return '<tr><td>' + u[0] + '</td><td>' + u[1] + '</td><td>' + u[2] + '</td><td><span class="pill ' + cls + '">' + u[3] + '</span></td></tr>';
+    }).join('');
+  }
+  users();
+  var dlg = $('dlg');
+  $('invite').addEventListener('click', function () { dlg.showModal(); });
+  $('cancel').addEventListener('click', function () { dlg.close(); });
+  $('form').addEventListener('submit', function () {
+    D.USERS.push([$('uName').value.trim(), $('uRole').value, 'Lima Este', 'Invitado']);
+    $('uName').value = ''; $('uMail').value = ''; users(); ovixToast('Invitación enviada (demostración)');
+  });
+})();
+</script>
+</body>
+</html>

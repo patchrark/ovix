@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVIX · Ovitrampas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .kpis{grid-template-columns:repeat(3,1fr);margin-bottom:16px}
+  .kpis .card{padding:16px 18px}
+  .kpis .kpi small{font-size:14px}
+  .kpis .kpi strong{font-size:30px;margin:4px 0 8px}
+  .kpis .warn{color:var(--crit)}
+  .filters{display:flex;gap:12px;align-items:center;padding:18px 20px;margin-bottom:16px;flex-wrap:wrap}
+  .filters .sp{flex:1}
+  .tablecard{padding:0;overflow:hidden}
+  .tablecard th:first-child,.tablecard td:first-child{padding-left:24px}
+  .tablecard th:last-child,.tablecard td:last-child{padding-right:24px}
+  tbody tr:hover{background:#f8f9fb}
+  .late{color:var(--crit)}
+  .foot{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-top:1px solid var(--line);color:var(--muted)}
+  .pager{display:flex;gap:10px}
+  .pager button{width:38px;height:38px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:13px;color:#444}
+  .pager button.cur{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+  .pager button:disabled{opacity:.4;cursor:default}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+  dialog{border:0;border-radius:16px;padding:28px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(20,30,50,.4)}
+  dialog h2{margin-bottom:16px}
+  dialog label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  dialog .input,dialog .select{width:100%}
+  dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+  @media(max-width:900px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar" data-active="ovitrampas"></aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Ovitrampas</h1><p class="sub">Registro y estado operativo de los equipos instalados en Lima Este</p></div>
+      <div id="searchSlot"></div>
+    </header>
+
+    <section class="grid kpis">
+      <article class="card kpi"><small>Operativas</small><strong id="kOk">46</strong><em>Lectura diaria recibida</em></article>
+      <article class="card kpi"><small>Sin transmisión</small><strong class="warn" id="kSin">2</strong><em class="warn">Revisar conexión</em></article>
+      <article class="card kpi"><small>En mantenimiento</small><strong id="kMant">2</strong><em>Cambio de agua y paleta</em></article>
+    </section>
+
+    <section class="card filters">
+      <select class="select" id="fDist" aria-label="Distrito"></select>
+      <select class="select" id="fEst" aria-label="Estado">
+        <option value="">Estado: Todos</option><option value="ok">Operativa</option><option value="mant">En mantenimiento</option><option value="sin">Sin transmisión</option>
+      </select>
+      <select class="select" id="fNivel" aria-label="Nivel de riesgo">
+        <option value="">Nivel de riesgo: Todos</option><option value="crit">Crítico</option><option value="alto">Alto</option><option value="medio">Medio</option><option value="bajo">Bajo</option>
+      </select>
+      <span class="sp"></span>
+      <button class="btn" id="csv">Exportar CSV</button>
+      <button class="btn primary" id="add">Registrar ovitrampa</button>
+    </section>
+
+    <section class="card tablecard">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Código</th><th>Distrito</th><th>Ubicación</th><th>Estado</th><th>Última lectura</th><th>N.º huevos (7 d)</th><th>T°</th><th>HR</th><th>Nivel del distrito</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="foot"><span id="showing"></span><div class="pager" id="pager"></div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2>Registrar ovitrampa</h2>
+    <label for="nDist">Distrito</label><select class="select" id="nDist"></select>
+    <label for="nPlace">Ubicación</label><input class="input" id="nPlace" required placeholder="Ej. Mercado Central">
+    <div class="actions"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn primary" type="submit">Registrar</button></div>
+  </form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var D = OVIX, PER = 12, page = 1, q = '';
+  var lvl = { crit: 'Crítico', alto: 'Alto', medio: 'Medio', bajo: 'Bajo' };
+  var st = { ok: 'Operativa', mant: 'En mantenimiento', sin: 'Sin transmisión' };
+  var dists = Object.keys(D.DISTRICTS);
+
+  document.getElementById('searchSlot').innerHTML = ovixSearchHTML('');
+  var search = document.getElementById('globalSearch');
+  q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
+  search.value = q;
+  search.addEventListener('input', function () { q = this.value.toLowerCase(); page = 1; render(); });
+
+  var fDist = document.getElementById('fDist');
+  fDist.innerHTML = '<option value="">Distrito: Todos</option>' + dists.map(function (d) { return '<option>' + d + '</option>'; }).join('');
+  document.getElementById('nDist').innerHTML = dists.map(function (d) { return '<option>' + d + '</option>'; }).join('');
+  ['fDist', 'fEst', 'fNivel'].forEach(function (id) { document.getElementById(id).addEventListener('change', function () { page = 1; render(); }); });
+
+  function filtered() {
+    var d = fDist.value, e = document.getElementById('fEst').value, n = document.getElementById('fNivel').value;
+    return D.OVITRAMPAS.filter(function (o) {
+      return (!d || o.district === d) && (!e || o.status === e) && (!n || o.level === n) &&
+        (!q || (o.code + ' ' + o.district + ' ' + o.place).toLowerCase().indexOf(q) > -1);
+    });
+  }
+
+  function render() {
+    var all = D.OVITRAMPAS;
+    document.getElementById('kOk').textContent = all.filter(function (o) { return o.status === 'ok'; }).length;
+    document.getElementById('kSin').textContent = all.filter(function (o) { return o.status === 'sin'; }).length;
+    document.getElementById('kMant').textContent = all.filter(function (o) { return o.status === 'mant'; }).length;
+
+    var f = filtered(), pages = Math.max(1, Math.ceil(f.length / PER));
+    if (page > pages) page = pages;
+    var slice = f.slice((page - 1) * PER, page * PER);
+    document.getElementById('rows').innerHTML = slice.length ? slice.map(function (o) {
+      return '<tr><td><b>' + o.code + '</b></td><td>' + o.district + '</td><td>' + o.place + '</td>' +
+        '<td><span class="pill ' + o.status + '">' + st[o.status] + '</span></td>' +
+        '<td class="' + (o.status === 'sin' ? 'late' : '') + '" style="color:' + (o.status === 'sin' ? '' : '#5d6b7c') + '">' + o.last + '</td>' +
+        '<td><b>' + o.eggs + '</b></td><td style="color:#5d6b7c">' + (o.temp ? o.temp.toFixed(1) + ' °C' : '—') + '</td><td style="color:#5d6b7c">' + (o.hr ? o.hr + ' %' : '—') + '</td>' +
+        '<td><span class="pill ' + o.level + '">' + lvl[o.level] + '</span></td>' +
+        '<td><a class="link" href="reportes.html?d=' + encodeURIComponent(o.district) + '">Ver detalle</a></td></tr>';
+    }).join('') : '<tr><td colspan="10" class="empty">No hay ovitrampas con esos filtros.</td></tr>';
+
+    document.getElementById('showing').textContent = 'Mostrando ' + slice.length + ' de ' + f.length + ' ovitrampas';
+    var p = '<button aria-label="Anterior" ' + (page === 1 ? 'disabled' : '') + ' data-p="' + (page - 1) + '">‹</button>';
+    for (var i = 1; i <= pages; i++) p += '<button class="' + (i === page ? 'cur' : '') + '" data-p="' + i + '">' + i + '</button>';
+    p += '<button aria-label="Siguiente" ' + (page === pages ? 'disabled' : '') + ' data-p="' + (page + 1) + '">›</button>';
+    var pg = document.getElementById('pager'); pg.innerHTML = p;
+    pg.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { page = +b.dataset.p; render(); }); });
+  }
+  render();
+
+  document.getElementById('csv').addEventListener('click', function () {
+    var f = filtered();
+    var csv = 'Código,Distrito,Ubicación,Estado,Última lectura,Huevos 7 d,T°,HR,Nivel\n' + f.map(function (o) {
+      return [o.code, o.district, o.place, st[o.status], o.last, o.eggs, o.temp, o.hr, lvl[o.level]].map(function (x) { return '"' + x + '"'; }).join(',');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'ovitrampas-ovix.csv'; a.click();
+    ovixToast('Se exportaron ' + f.length + ' ovitrampas');
+  });
+
+  var dlg = document.getElementById('dlg');
+  document.getElementById('add').addEventListener('click', function () { dlg.showModal(); });
+  document.getElementById('cancel').addEventListener('click', function () { dlg.close(); });
+  document.getElementById('form').addEventListener('submit', function () {
+    var d = document.getElementById('nDist').value, place = document.getElementById('nPlace').value.trim();
+    var c = D.DISTRICTS[d], code = 'OVIX-' + String(D.OVITRAMPAS.length + 1).padStart(4, '0');
+    D.OVITRAMPAS.push({ code: code, district: d, place: place, status: 'ok', last: 'Sin lecturas', eggs: 0, temp: 0, hr: 0, level: c.level, lat: c.center[0], lng: c.center[1] });
+    document.getElementById('nPlace').value = '';
+    q = code.toLowerCase(); search.value = code; page = 1; render();
+    ovixToast(code + ' registrada (solo en esta sesión)');
+  });
+})();
+</script>
+</body>
+</html>

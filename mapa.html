@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVIX · Mapa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .mapwrap{position:relative;height:calc(100vh - 36px);min-height:560px;border-radius:4px;overflow:hidden;margin-right:0}
+  #map{position:absolute;inset:0}
+  .leaflet-container{font-family:var(--font)}
+  .maplegend{position:absolute;left:16px;bottom:24px;z-index:500;background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:13px}
+  .maplegend b{display:block;margin-bottom:6px;font-size:12px;color:var(--muted);font-weight:500}
+  .maplegend div{display:flex;align-items:center;gap:8px;margin:3px 0}
+  .maplegend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .pop b{display:block;font-size:14px}
+  .pop span{color:var(--muted);font-size:12px}
+  .pop p{margin:6px 0 8px;font-size:13px}
+  .pop a{color:var(--primary);font-weight:600;font-size:13px}
+  @media(max-width:1000px){.mapwrap{height:70vh}}
+</style>
+</head>
+<body>
+<div class="app no-band">
+  <aside id="sidebar" data-active="mapa"></aside>
+  <main class="main" style="padding-top:0">
+    <div class="mapwrap">
+      <div id="map" role="application" aria-label="Mapa de ovitrampas de Lima Este"></div>
+      <div class="maplegend"><b>Nivel del distrito</b>
+        <div><i style="background:#d62626"></i>Crítico</div>
+        <div><i style="background:#e8710a"></i>Alto</div>
+        <div><i style="background:#e0b400"></i>Medio</div>
+        <div><i style="background:#2fb37a"></i>Bajo</div>
+        <div><i style="background:#8a94a2"></i>Sin transmisión / mantenimiento</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var D = OVIX;
+  var map = L.map('map').setView([-12.05, -76.95], 12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  var col = { crit: '#d62626', alto: '#e8710a', medio: '#e0b400', bajo: '#2fb37a' };
+  var lvl = { crit: 'Crítico', alto: 'Alto', medio: 'Medio', bajo: 'Bajo' };
+  var st = { ok: 'Operativa', mant: 'En mantenimiento', sin: 'Sin transmisión' };
+  var group = [];
+  D.OVITRAMPAS.forEach(function (o) {
+    var c = (o.status === 'ok') ? col[o.level] : '#8a94a2';
+    var m = L.circleMarker([o.lat, o.lng], { radius: 9, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 })
+      .bindPopup('<div class="pop"><b>' + o.code + '</b><span>' + o.district + ' · ' + o.place + '</span>' +
+        '<p>' + o.eggs + ' huevos (7 d) · ' + st[o.status] + '<br>Nivel del distrito: ' + lvl[o.level] + '<br>T° ' + o.temp + ' °C · HR ' + o.hr + ' %</p>' +
+        '<a href="ovitrampas.html?q=' + o.code + '">Ver en la tabla →</a></div>').addTo(map);
+    group.push(m);
+  });
+  map.fitBounds(L.featureGroup(group).getBounds().pad(0.08));
+})();
+</script>
+</body>
+</html>
