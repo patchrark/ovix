@@ -15,9 +15,9 @@
     ['config', 'Configuración', 'configuracion.html']
   ];
 
-  // Logo (img/logo.png)
+  // Logo (img/logo.svg)
   window.ovixLogo = function (h) {
-    return '<img src="img/logo.png" alt="OVIX" height="' + (h || 42) + '" style="height:' + (h || 42) + 'px;width:auto;display:block">';
+    return '<img src="img/logo.svg" alt="OVIX" height="' + (h || 42) + '" style="height:' + (h || 42) + 'px;width:auto;display:block">';
   };
 
   window.ovixToast = function (msg) {
