@@ -9,14 +9,17 @@
 <link rel="stylesheet" href="css/style.css">
 <style>
   /* Pon tu foto en img/login.jpg; mientras tanto se ve un fondo de color */
-  .login{min-height:100vh;position:relative;display:flex;align-items:flex-end;padding:0 0 0 96px;
+  .login{min-height:100vh;position:relative;display:flex;align-items:center;padding:0 0 0 96px;
     background:
       url("img/login.jpg") center/cover no-repeat,
       linear-gradient(120deg,#6c7a63 0%,#b9a98f 55%,#d8c9b0 100%);}
-  .login-top{position:absolute;top:40px;right:72px;display:flex;gap:12px}
+  /* Oscurecimiento en degradé desde la izquierda, como en el diseño */
+  .login::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.45) 22%,rgba(0,0,0,.18) 45%,rgba(0,0,0,0) 70%)}
+  .login-top{z-index:2;position:absolute;top:40px;right:72px;display:flex;gap:12px}
   .login-top a{background:#fff;border-radius:6px;padding:11px 17px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
   .login-top a:hover{background:#f1f3f6}
-  .login-card{background:#fff;border-radius:16px;width:440px;max-width:calc(100% - 32px);padding:36px;margin-bottom:96px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+  .login-card{background:#fff;border-radius:16px;width:440px;max-width:calc(100% - 32px);padding:36px;position:relative;z-index:1;box-shadow:0 10px 40px rgba(0,0,0,.15)}
   .login-card h1{font-size:24px;font-weight:500;line-height:1.25;margin:26px 0 12px}
   .login-card p.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
   .role{display:block;width:100%;height:50px;border-radius:8px;border:1px solid #cfd3da;background:#fff;font-size:15px;font-weight:500;margin-bottom:12px;color:var(--ink)}
@@ -24,7 +27,7 @@
   .role:hover{filter:brightness(.95)}
   .login-card .req{text-align:center;color:var(--muted);margin-top:20px;font-size:14px}
   .login-card .req a{color:var(--primary);font-weight:600}
-  .login-foot{position:absolute;left:96px;bottom:28px;color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .login-foot{z-index:2;position:absolute;left:96px;bottom:28px;color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   .login-foot a:hover{text-decoration:underline}
   @media(max-width:700px){.login{padding:0 16px;justify-content:center}.login-top{right:16px;top:16px}.login-foot{left:16px;right:16px}}
 </style>
