@@ -31,7 +31,7 @@ h1,h2,h3,p{margin:0}
 .sidebar,.main{position:relative;z-index:1}
 .sidebar{background:#fff;border-radius:22px;padding:28px 14px 20px;display:flex;flex-direction:column;height:calc(100vh - 36px);position:sticky;top:18px;min-height:620px}
 .logo{display:block;padding:0 6px 6px;margin-bottom:56px}
-.logo svg{height:42px;width:auto;display:block}
+.logo img{display:block}
 .nav{display:flex;flex-direction:column;gap:6px}
 .nav a{display:flex;align-items:center;gap:12px;padding:15px 22px;border-radius:8px;font-size:15px;font-weight:500;color:var(--ink);transition:background .15s}
 .nav a:hover{background:#eef0f4}

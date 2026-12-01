@@ -15,10 +15,9 @@
     ['config', 'Configuración', 'configuracion.html']
   ];
 
-  // Logo (dibujado en SVG; se puede reemplazar por img/logo.svg)
+  // Logo (img/logo.png)
   window.ovixLogo = function (h) {
-    return '<svg viewBox="0 0 150 46" height="' + (h || 42) + '" role="img" aria-label="OVIX">' +
-      '<text x="0" y="38" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="46" letter-spacing="-1" fill="#1d1d1f">OVI<tspan fill="#3b82d6">X</tspan></text></svg>';
+    return '<img src="img/logo.png" alt="OVIX" height="' + (h || 42) + '" style="height:' + (h || 42) + 'px;width:auto;display:block">';
   };
 
   window.ovixToast = function (msg) {
