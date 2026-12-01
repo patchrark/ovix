@@ -60,6 +60,7 @@
   .alert time{font-size:12px;color:#666}
   .alert.crit{--c:#d62626}.alert.alto{--c:#e8710a}.alert.off{--c:#111}
   .leaflet-container{font-family:var(--font)}
+  .dark-tiles{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(1.05) saturate(.55)}
   .zlabel{background:none;border:0;box-shadow:none;color:#fff;font-size:11px;font-weight:500;text-shadow:0 1px 2px #000;padding:0}
   .zlabel::before{display:none}
   @media(max-width:1250px){.row{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}}
@@ -166,8 +167,9 @@
 
   /* ---- Mapa de calor (Leaflet, tiles oscuros) ---- */
   var map = L.map('heatmap', { zoomControl: false, attributionControl: true, scrollWheelZoom: false }).setView([-12.02, -76.88], 11);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap · © CARTO', maxZoom: 18
+  // Mapa de OpenStreetMap oscurecido con un filtro CSS (no necesita clave)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 18, className: 'dark-tiles'
   }).addTo(map);
   L.control.zoom({ position: 'topright' }).addTo(map);
   var heat = { crit: '#e11919', alto: '#f07a10', medio: '#f5c400', bajo: '#3a9d5d' };
