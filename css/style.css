@@ -59,6 +59,8 @@ h1,h2,h3,p{margin:0}
 .card h2{font-size:18px;font-weight:600}
 .card .hint{color:var(--muted);font-size:13px;margin-top:4px}
 .grid{display:grid;gap:18px}
+.grid>*,.col>*{min-width:0}
+html,body{overflow-x:hidden}
 .btn{height:40px;padding:0 20px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
 .btn:hover{background:#f5f6f9}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
@@ -99,19 +101,35 @@ a.link:hover,.link:hover{text-decoration:underline}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Responsive ---------- */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:1000px){
-  .app{grid-template-columns:1fr;gap:16px;padding:12px}
-  .sidebar{position:relative;top:0;height:auto;min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap;padding:14px;gap:10px}
-  .logo{margin:0}
-  .nav{flex-direction:row;flex-wrap:wrap;flex:1}
-  .nav a{padding:10px 14px}
+  .app{grid-template-columns:1fr;gap:14px;padding:10px 10px 88px}
+  .app::before{height:230px}
+  /* barra superior: logo + cerrar sesión */
+  .sidebar{z-index:auto;position:relative;top:0;height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 16px;border-radius:16px}
+  .logo{margin:0;padding:0}
+  .logo img{height:30px!important}
   .sidebar .spacer,.usercard{display:none}
-  .logout{margin:0}
-  .topbar{flex-direction:column}
+  .logout{margin:0;font-size:0;gap:0;padding:8px;border-radius:8px}
+  .logout svg{width:22px;height:22px}
+  /* menú inferior tipo app */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:100;flex-direction:row;gap:0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,30,50,.08)}
+  .nav a{flex:1;flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;text-align:center;border-radius:10px;min-width:0}
+  .nav a.active{background:none;color:var(--primary);font-weight:600}
+  .nav a.active svg{stroke:var(--primary)}
+  .nav svg{width:22px;height:22px}
+  .main{padding-top:0}
+  .topbar{flex-direction:column;gap:12px;margin-bottom:16px}
+  .topbar>div:first-child{padding-top:0!important}
+  .topbar>div:last-child{align-items:stretch!important;width:100%}
+  .topbar h1{font-size:26px}
   .search{width:100%}
-  .app::before{height:260px}
+  .card{padding:18px 16px}
+  table{min-width:780px}
+  .toast{bottom:90px}
 }
 @media (max-width:640px){
+  body{font-size:14px}
   .topbar h1{font-size:24px}
-  .table-wrap{overflow-x:auto}
+  .kpi strong{font-size:26px}
 }
