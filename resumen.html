@@ -177,10 +177,11 @@
   zones.forEach(function (z) {
     if (z.level === 'bajo') return;
     var c = D.DISTRICTS[z.name].center;
-    L.circle(c, { radius: 3800, stroke: false, fillColor: heat[z.level], fillOpacity: .22 }).addTo(map);
-    L.circle(c, { radius: 2200, stroke: false, fillColor: heat[z.level], fillOpacity: .4 }).addTo(map);
-    L.circle(c, { radius: 900,  stroke: false, fillColor: heat[z.level], fillOpacity: .7 })
-      .bindTooltip(z.name, { permanent: true, direction: 'center', className: 'zlabel' }).addTo(map)
+    // Círculos de tamaño fijo en pantalla (no crecen al acercar el mapa)
+    L.circleMarker(c, { radius: 24, stroke: false, fillColor: heat[z.level], fillOpacity: .22, interactive: false }).addTo(map);
+    L.circleMarker(c, { radius: 15, stroke: false, fillColor: heat[z.level], fillOpacity: .4, interactive: false }).addTo(map);
+    L.circleMarker(c, { radius: 7, stroke: false, fillColor: heat[z.level], fillOpacity: .85 })
+      .bindTooltip(z.name, { permanent: true, direction: 'top', offset: [0, -4], className: 'zlabel' }).addTo(map)
       .on('click', function () { sel = z.name; renderZones(); renderEq(); });
   });
 
